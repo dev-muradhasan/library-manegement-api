@@ -4,7 +4,8 @@ import { passwordHelper } from '../../utils/passwordHelper';
 import { IUser } from "./auth.interface";
 
 const registerUserIntoDB = async (payload: IUser) => {
-    const { name, email, password, role } = payload
+    const { name, email, password } = payload
+    const role = payload.role ?? "member"
     const hashPassword = await passwordHelper.hashPassword(password)
     const result = await pool.query(`
             INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role`, [name, email, hashPassword, role]
@@ -13,22 +14,23 @@ const registerUserIntoDB = async (payload: IUser) => {
 }
 
 const login = async (email:string, password:string)=>{
-    const user = await pool.query(` 
+    const userExists = await pool.query(` 
         SELECT * FROM users WHERE email = $1
         `, [email]
     )
-    if(!user.rows[0]) {
-        throw new Error("Invalid Email!")
+    const user = userExists.rows[0]
+    if(!user){
+        throw new Error("Invalid Email or Password!")
     }
-    const matchedPass = await passwordHelper.comparePassword(password, user.rows[0].password)
-    if (!matchedPass){
-        throw new Error("Invalid password!")
+    const matchedPass = await passwordHelper.comparePassword(password, user.password)
+    if (!matchedPass) {
+        throw new Error("Invalid Email or Password!")
     }
 
     const jwt = {
-        id: user.rows[0].id,
-        email: user.rows[0].email,
-        role: user.rows[0].role
+        id: user.id,
+        email: user.email,
+        role: user.role
     }
     const token = jwtHelper.generateToken(jwt)
     return {user, token}

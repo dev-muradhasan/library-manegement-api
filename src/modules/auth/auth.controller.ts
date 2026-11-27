@@ -22,11 +22,11 @@ const login: RequestHandler = async (req, res, next) => {
     try {
         const {email, password} = req.body
         const {user, token} = await authService.login(email, password)
-        delete user.rows[0].password
+        delete user.password
         res.status(200).send({
             success: true,
             message: 'User Logged in successfully!',
-            data: user.rows[0]
+            data: {user, token}
         })
     } catch (error: any) {
         res.status(500).send({
