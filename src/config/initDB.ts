@@ -19,10 +19,10 @@ const createTableQuery = `
     total_copies INT NOT NULL CHECK (total_copies > 0),
     available_copies INT NOT NULL CHECK (available_copies >= 0 AND available_copies <= total_copies),
     created_at TIMESTAMP DEFAULT NOW()
-    )
+    );
 `
 
-export const initDatabase = async()=>{
+export const initDatabase = async () => {
     try {
         await pool.query(createTableQuery);
     } catch (error) {
