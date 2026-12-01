@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { bookController } from "./book.controller";
+import authMiddleware from "../../middlewares/auth.middleware";
 
 const bookRouter = Router()
 
